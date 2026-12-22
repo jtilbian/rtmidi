@@ -2871,7 +2871,8 @@ MidiInAlsa :: ~MidiInAlsa()
   AlsaMidiData *data = static_cast<AlsaMidiData *> (apiData_);
   if ( inputData_.doInput ) {
     inputData_.doInput = false;
-    int res = write( data->trigger_fds[1], &inputData_.doInput, sizeof( inputData_.doInput ) );
+    char wake = 0;
+    int res = write( data->trigger_fds[1], &wake, sizeof( wake ) );
     (void) res;
   }
   joinInputThread( data );
@@ -2902,7 +2903,7 @@ void MidiInAlsa :: initialize( const std::string& clientName )
   snd_seq_set_client_name( seq, clientName.c_str() );
 
   // Save our api-specific connection information.
-  AlsaMidiData *data = (AlsaMidiData *) new AlsaMidiData;
+  AlsaMidiData *data = (AlsaMidiData *) new AlsaMidiData();
   data->seq = seq;
   data->portNum = -1;
   data->vport = -1;
@@ -3210,7 +3211,8 @@ void MidiInAlsa :: closePort( void )
   // Stop thread to avoid triggering the callback, while the port is intended to be closed
   if ( inputData_.doInput ) {
     inputData_.doInput = false;
-    int res = write( data->trigger_fds[1], &inputData_.doInput, sizeof( inputData_.doInput ) );
+    char wake = 0;
+    int res = write( data->trigger_fds[1], &wake, sizeof( wake ) );
     (void) res;
   }
   joinInputThread( data );
@@ -3273,7 +3275,7 @@ void MidiOutAlsa :: initialize( const std::string& clientName )
   snd_seq_set_client_name( seq, clientName.c_str() );
 
   // Save our api-specific connection information.
-  AlsaMidiData *data = (AlsaMidiData *) new AlsaMidiData;
+  AlsaMidiData *data = (AlsaMidiData *) new AlsaMidiData();
   data->seq = seq;
   data->portNum = -1;
   data->vport = -1;

@@ -748,7 +748,7 @@ class RTMIDI_DLL_PUBLIC MidiInApi : public MidiApi
     MidiQueue queue;
     MidiMessage message;
     unsigned char ignoreFlags;
-    bool doInput;
+    std::atomic<bool> doInput;   // written by the API thread, read by the input thread
     bool firstMessage;
     void *apiData;
     // Read by the input thread while the user may change them; see
